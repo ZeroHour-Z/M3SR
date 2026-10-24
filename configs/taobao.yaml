@@ -1,0 +1,40 @@
+model:
+  backbone:
+    class_path: src.models.M3SR
+    init_args:
+      d_model: 64
+      n_b: 4
+      dropout: 0.2
+      n_layer: 1
+      num_items: 99037
+      guidance_behavior_code: 3
+
+data:
+  dataset_code: taobao
+  target_behavior: buy
+  multi_behavior: true
+  min_uc: 3
+  num_items: 99037
+  max_len: 50
+  mask_prob: 0.2
+  num_workers: 8
+  val_negative_sampler_code: random
+  val_negative_sample_size: 99
+  train_batch_size: 128
+  val_batch_size: 128
+  eval_last_target_only: true
+
+trainer:
+  default_root_dir: logs/taobao/m3sr_seed2026
+  callbacks:
+    - class_path: pytorch_lightning.callbacks.EarlyStopping
+      init_args: {monitor: 'Val:NDCG@10', patience: 10, mode: max}
+    - class_path: pytorch_lightning.callbacks.ModelCheckpoint
+      init_args: {monitor: 'Val:NDCG@10', save_top_k: 1, mode: max, filename: 'best-{epoch:03d}', auto_insert_metric_name: false}
+  gpus: '1'
+  max_epochs: 300
+
+seed_everything: 2026
+optimizer:
+  class_path: torch.optim.Adam
+  init_args: {lr: 0.001}

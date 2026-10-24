@@ -1,0 +1,43 @@
+model:
+  backbone:
+    class_path: src.models.M3SR
+    init_args:
+      d_model: 64
+      n_b: 4
+      dropout: 0.2
+      n_layer: 1
+      num_items: 31239
+      guidance_behavior_code: 3
+
+data:
+  dataset_code: retailrocket_mbht
+  target_behavior: buy
+  multi_behavior: true
+  min_uc: 2
+  num_items: 31239
+  max_len: 200
+  mask_prob: 0.2
+  num_workers: 4
+  val_negative_sampler_code: mbht_fixed
+  val_negative_sample_size: 100
+  train_batch_size: 64
+  val_batch_size: 128
+  force_last_target_mask: true
+  mask_behavior_on_mask: true
+  mask_behavior_at_prediction: true
+
+trainer:
+  default_root_dir: logs/retailrocket/m3sr_seed2026
+  deterministic: true
+  callbacks:
+    - class_path: pytorch_lightning.callbacks.EarlyStopping
+      init_args: {monitor: 'Val:NDCG@10', patience: 10, mode: max}
+    - class_path: pytorch_lightning.callbacks.ModelCheckpoint
+      init_args: {monitor: 'Val:NDCG@10', save_top_k: 1, mode: max, filename: 'best-{epoch:03d}', auto_insert_metric_name: false}
+  gpus: '1'
+  max_epochs: 300
+
+seed_everything: 2026
+optimizer:
+  class_path: torch.optim.Adam
+  init_args: {lr: 0.001}
